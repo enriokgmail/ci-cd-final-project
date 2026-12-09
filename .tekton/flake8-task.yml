@@ -1,0 +1,33 @@
+
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: flake8
+spec:
+  params:
+    - name: image
+      type: string
+      default: python:3.9-slim
+    - name: args
+      type: array
+      default:
+        - "--count"
+        - "--max-complexity=10"
+        - "--max-line-length=127"
+  workspaces:
+    - name: source
+  steps:
+    - name: lint
+      image: $(params.image)
+      workingDir: $(workspaces.source.path)
+      command:
+        - /bin/sh
+        - -c
+      args:
+        - |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8
+          flake8 service "$@"
+        - sh
+        - $(params.args[*])
